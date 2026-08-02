@@ -4,9 +4,10 @@
   "description": "Employee Management System Backend",
   "main": "src/server.js",
   "scripts": {
-    "dev": "nodemon",
-    "start": "node src/server.js"
-  },
+  "dev": "nodemon src/server.js",
+  "start": "node src/server.js",
+  "seed": "node prisma/seed/seed.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
