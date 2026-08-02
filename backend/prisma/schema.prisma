@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  INACTIVE
+  RESIGNED
+  TERMINATED
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+
+  users       User[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+
+  email       String   @unique
+  password    String
+
+  roleId      Int
+  role        Role     @relation(fields: [roleId], references: [id])
+
+  isActive    Boolean  @default(true)
+
+  lastLogin   DateTime?
+
+  employee    Employee?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Designation {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+
+  employees   Employee[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Employee {
+  id                 Int                @id @default(autoincrement())
+
+  userId             Int                @unique
+  user               User               @relation(fields: [userId], references: [id])
+
+  employeeCode       String             @unique
+
+  firstName          String
+  lastName           String
+
+  phone              String?
+
+  gender             Gender
+
+  dateOfBirth        DateTime?
+
+  joiningDate        DateTime
+
+  departmentId       Int
+  department         Department         @relation(fields: [departmentId], references: [id])
+
+  designationId      Int
+  designation        Designation        @relation(fields: [designationId], references: [id])
+
+  address            String?
+
+  city               String?
+
+  country            String?
+
+  profileImage       String?
+
+  employmentStatus   EmploymentStatus   @default(ACTIVE)
+
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+}
