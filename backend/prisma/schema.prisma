@@ -33,7 +33,6 @@ model Role {
 
 model User {
   id          Int      @id @default(autoincrement())
-
   email       String   @unique
   password    String
 
@@ -41,7 +40,6 @@ model User {
   role        Role     @relation(fields: [roleId], references: [id])
 
   isActive    Boolean  @default(true)
-
   lastLogin   DateTime?
 
   employee    Employee?

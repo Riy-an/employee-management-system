@@ -1,0 +1,9 @@
+{
+  "watch": ["src"],
+  "ext": "js",
+  "ignore": [
+    "src/uploads",
+    "node_modules"
+  ],
+  "exec": "node src/server.js"
+}
