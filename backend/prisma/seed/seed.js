@@ -6,71 +6,70 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Starting database seed...");
 
-  // -------------------------
+  // =====================================================
   // Roles
-  // -------------------------
+  // =====================================================
 
   const adminRole = await prisma.role.upsert({
-    where: {
-      name: "ADMIN",
-    },
+    where: { name: "ADMIN" },
     update: {},
     create: {
       name: "ADMIN",
       description: "System Administrator",
+      isSystem: true,
     },
   });
 
   const employeeRole = await prisma.role.upsert({
-    where: {
-      name: "EMPLOYEE",
-    },
+    where: { name: "EMPLOYEE" },
     update: {},
     create: {
       name: "EMPLOYEE",
       description: "Employee",
+      isSystem: true,
     },
   });
 
-  // -------------------------
+  // =====================================================
   // Department
-  // -------------------------
+  // =====================================================
 
   const department = await prisma.department.upsert({
     where: {
-      name: "Administration",
+      code: "ADMIN",
     },
     update: {},
     create: {
       name: "Administration",
+      code: "ADMIN",
       description: "System Administration Department",
     },
   });
 
-  // -------------------------
+  // =====================================================
   // Designation
-  // -------------------------
+  // =====================================================
 
   const designation = await prisma.designation.upsert({
     where: {
-      name: "Administrator",
+      title: "Administrator",
     },
     update: {},
     create: {
-      name: "Administrator",
+      title: "Administrator",
       description: "System Administrator",
     },
   });
 
-  // -------------------------
-  // Password
-  // -------------------------
+  // =====================================================
+  // Admin Password
+  // =====================================================
 
-  const hashedPassword = await bcrypt.hash("admin123", 10);
+  const passwordHash = await bcrypt.hash("admin123", 10);
 
-  // -------------------------
-  // User
-  // -------------------------
+  // =====================================================
+  // Admin User
+  // =====================================================
 
   const user = await prisma.user.upsert({
     where: {
@@ -79,14 +78,16 @@ async function main() {
     update: {},
     create: {
       email: "admin@gmail.com",
-      password: hashedPassword,
+      username: "admin",
+      passwordHash,
       roleId: adminRole.id,
+      status: "ACTIVE",
     },
   });
 
-  // -------------------------
-  // Employee
-  // -------------------------
+  // =====================================================
+  // Admin Employee
+  // =====================================================
 
   await prisma.employee.upsert({
     where: {
@@ -95,21 +96,31 @@ async function main() {
     update: {},
     create: {
       userId: user.id,
+
       employeeCode: "EMP0001",
 
       firstName: "System",
       lastName: "Administrator",
 
+      gender: "MALE",
+
       phone: "01700000000",
 
-      gender: "MALE",
+      profileImage: null,
+
+      dateOfBirth: null,
 
       joiningDate: new Date(),
 
-      departmentId: department.id,
-      designationId: designation.id,
+      salary: 100000,
 
-      employmentStatus: "ACTIVE",
+      address: "Dhaka, Bangladesh",
+
+      status: "ACTIVE",
+
+      departmentId: department.id,
+
+      designationId: designation.id,
     },
   });
 

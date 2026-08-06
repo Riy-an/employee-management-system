@@ -3,14 +3,21 @@
   "version": "1.0.0",
   "description": "Employee Management System Backend",
   "main": "src/server.js",
+
   "scripts": {
-  "dev": "nodemon src/server.js",
-  "start": "node src/server.js",
-  "seed": "node prisma/seed/seed.js"
-},
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "seed": "node prisma/seed/seed.js"
+  },
+
+  "prisma": {
+    "seed": "node prisma/seed/seed.js"
+  },
+
   "keywords": [],
   "author": "",
   "license": "ISC",
+
   "dependencies": {
     "@prisma/client": "^6.16.2",
     "bcrypt": "^6.0.0",
@@ -26,13 +33,8 @@
     "multer": "^2.0.2",
     "prisma": "^6.16.2"
   },
+
   "devDependencies": {
     "nodemon": "^3.1.10"
-  },
-  "allowScripts": {
-    "@prisma/client@6.16.2": true,
-    "@prisma/engines@6.16.2": true,
-    "bcrypt@6.0.0": true,
-    "prisma@6.16.2": true
   }
 }

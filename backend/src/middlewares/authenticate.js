@@ -19,9 +19,19 @@ const authenticate = (req, res, next) => {
 
     next();
   } catch (error) {
+    let message = "Invalid or expired token.";
+
+    if (error.name === "TokenExpiredError") {
+      message = "Token has expired.";
+    }
+
+    if (error.name === "JsonWebTokenError") {
+      message = "Invalid token.";
+    }
+
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired token.",
+      message,
     });
   }
 };
