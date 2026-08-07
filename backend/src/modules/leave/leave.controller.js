@@ -1,6 +1,6 @@
 // modules/leave/controller.js
 
-const leaveService = require("./service");
+const leaveService = require("./leave.service");
 
 class LeaveController {
   /**

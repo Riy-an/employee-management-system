@@ -1,6 +1,6 @@
 // modules/screenshot/service.js
 
-const repository = require("./repository");
+const repository = require("./screenshot.repository");
 
 class ScreenshotService {
   /**

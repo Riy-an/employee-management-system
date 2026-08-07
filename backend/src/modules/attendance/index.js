@@ -1,3 +1,5 @@
-const router = require("./attendance.routes");
+// src/modules/attendance/index.js
 
-module.exports = router;
+const routes = require("./attendance.routes");
+
+module.exports = routes;

@@ -1,6 +1,6 @@
 // modules/report/service.js
 
-const repository = require("./repository");
+const repository = require("./report.repository");
 
 class ReportService {
   /* -------------------------------------------------------------------------- */

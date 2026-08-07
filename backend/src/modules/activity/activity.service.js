@@ -1,6 +1,6 @@
 // modules/activity/service.js
 
-const repository = require("./repository");
+const repository = require("./activity.repository");
 
 class ActivityService {
   /* -------------------------------------------------------------------------- */

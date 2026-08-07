@@ -1,172 +1,41 @@
 const bcrypt = require("bcrypt");
-
 const employeeRepository = require("./employee.repository");
-
-/*
-|--------------------------------------------------------------------------
-| Create Employee
-|--------------------------------------------------------------------------
-*/
+const generateUsername = require("../../utils/generateUsername");
 
 const createEmployee = async (employeeData) => {
-  /*
-  |--------------------------------------------------------------------------
-  | Check Employee Role
-  |--------------------------------------------------------------------------
-  */
-
   const employeeRole = await employeeRepository.getEmployeeRole();
-
-  if (!employeeRole) {
-    throw new Error("EMPLOYEE role not found.");
-  }
-
-  employeeData.roleId = employeeRole.id;
-
-  /*
-  |--------------------------------------------------------------------------
-  | Generate Employee Code
-  |--------------------------------------------------------------------------
-  */
+  if (!employeeRole) throw new Error("EMPLOYEE role not found.");
 
   const lastEmployee = await employeeRepository.getLastEmployee();
-
-  let employeeNumber = 1;
-
-  if (lastEmployee) {
-    employeeNumber = lastEmployee.id + 1;
-  }
-
-  employeeData.employeeCode = `EMP${String(employeeNumber).padStart(4, "0")}`;
-
-  /*
-  |--------------------------------------------------------------------------
-  | Hash Password
-  |--------------------------------------------------------------------------
-  */
-
-  employeeData.password = await bcrypt.hash(employeeData.password, 10);
-
-  /*
-  |--------------------------------------------------------------------------
-  | Default Employment Status
-  |--------------------------------------------------------------------------
-  */
-
-  employeeData.employmentStatus = "ACTIVE";
-
-  /*
-  |--------------------------------------------------------------------------
-  | Date Conversion
-  |--------------------------------------------------------------------------
-  */
-
+  const lastNumber = lastEmployee ? Number.parseInt(lastEmployee.employeeCode.replace(/\D/g, ""), 10) || 0 : 0;
+  employeeData.roleId = employeeRole.id;
+  employeeData.employeeCode = `EMP${String(lastNumber + 1).padStart(4, "0")}`;
+  employeeData.username = employeeData.username || generateUsername(employeeData.firstName, employeeData.lastName);
+  employeeData.passwordHash = await bcrypt.hash(employeeData.password, 10);
+  employeeData.salary = employeeData.salary;
+  employeeData.status = employeeData.status || "ACTIVE";
   employeeData.joiningDate = new Date(employeeData.joiningDate);
-
-  if (employeeData.dateOfBirth) {
-    employeeData.dateOfBirth = new Date(employeeData.dateOfBirth);
-  }
-
-  return await employeeRepository.createEmployee(employeeData);
+  if (employeeData.dateOfBirth) employeeData.dateOfBirth = new Date(employeeData.dateOfBirth);
+  return employeeRepository.createEmployee(employeeData);
 };
 
-/*
-|--------------------------------------------------------------------------
-| Get All Employees
-|--------------------------------------------------------------------------
-*/
-
-const getAllEmployees = async (query) => {
-  return await employeeRepository.getAllEmployees(query);
-};
-
-/*
-|--------------------------------------------------------------------------
-| Get Employee By ID
-|--------------------------------------------------------------------------
-*/
-
+const getAllEmployees = (query) => employeeRepository.getAllEmployees(query);
 const getEmployeeById = async (id) => {
   const employee = await employeeRepository.getEmployeeById(id);
-
-  if (!employee) {
-    throw new Error("Employee not found.");
-  }
-
+  if (!employee) throw new Error("Employee not found.");
   return employee;
 };
-
-/*
-|--------------------------------------------------------------------------
-| Get Employee Profile
-|--------------------------------------------------------------------------
-*/
-
 const getEmployeeProfile = async (userId) => {
   const employee = await employeeRepository.getEmployeeProfile(userId);
-
-  if (!employee) {
-    throw new Error("Employee not found.");
-  }
-
+  if (!employee) throw new Error("Employee not found.");
   return employee;
 };
-/*
-|--------------------------------------------------------------------------
-| Update Employee
-|--------------------------------------------------------------------------
-*/
-
 const updateEmployee = async (id, employeeData) => {
-  // Check Employee Exists
   await getEmployeeById(id);
-
-  /*
-  |--------------------------------------------------------------------------
-  | Convert Dates
-  |--------------------------------------------------------------------------
-  */
-
-  if (employeeData.joiningDate) {
-    employeeData.joiningDate = new Date(employeeData.joiningDate);
-  }
-
-  if (employeeData.dateOfBirth) {
-    employeeData.dateOfBirth = new Date(employeeData.dateOfBirth);
-  }
-
-  return await employeeRepository.updateEmployee(id, employeeData);
+  if (employeeData.joiningDate) employeeData.joiningDate = new Date(employeeData.joiningDate);
+  if (employeeData.dateOfBirth) employeeData.dateOfBirth = new Date(employeeData.dateOfBirth);
+  return employeeRepository.updateEmployee(id, employeeData);
 };
+const deleteEmployee = async (id) => { await getEmployeeById(id); return employeeRepository.softDeleteEmployee(id); };
 
-/*
-|--------------------------------------------------------------------------
-| Soft Delete Employee
-|--------------------------------------------------------------------------
-*/
-
-const deleteEmployee = async (id) => {
-  // Check Employee Exists
-  await getEmployeeById(id);
-
-  return await employeeRepository.softDeleteEmployee(id);
-};
-
-/*
-|--------------------------------------------------------------------------
-| Exports
-|--------------------------------------------------------------------------
-*/
-
-module.exports = {
-  createEmployee,
-
-  getAllEmployees,
-
-  getEmployeeById,
-
-  getEmployeeProfile,
-
-  updateEmployee,
-
-  deleteEmployee,
-};
+module.exports = { createEmployee, getAllEmployees, getEmployeeById, getEmployeeProfile, updateEmployee, deleteEmployee };

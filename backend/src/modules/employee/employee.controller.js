@@ -65,7 +65,7 @@ const getAllEmployees = async (req, res) => {
 const getEmployeeById = async (req, res) => {
   try {
     const employee = await employeeService.getEmployeeById(
-      Number(req.params.id)
+      req.params.id
     );
 
     return res.status(200).json({
@@ -117,7 +117,7 @@ const updateEmployee = async (req, res) => {
     }
 
     const employee = await employeeService.updateEmployee(
-      Number(req.params.id),
+      req.params.id,
       req.body
     );
 
@@ -142,7 +142,7 @@ const updateEmployee = async (req, res) => {
 
 const deleteEmployee = async (req, res) => {
   try {
-    await employeeService.deleteEmployee(Number(req.params.id));
+    await employeeService.deleteEmployee(req.params.id);
 
     return res.status(200).json({
       success: true,

@@ -1,3 +1,5 @@
-const router = require("./auth.routes");
+// src/modules/auth/index.js
 
-module.exports = router;
+const routes = require("./auth.routes");
+
+module.exports = routes;

@@ -1,15 +1,5 @@
-// modules/payroll/index.js
+// src/modules/payroll/index.js
 
-const repository = require("./repository");
-const service = require("./service");
-const controller = require("./controller");
-const validation = require("./validation");
-const routes = require("./routes");
+const routes = require("./payroll.routes");
 
-module.exports = {
-  repository,
-  service,
-  controller,
-  validation,
-  routes,
-};
+module.exports = routes;

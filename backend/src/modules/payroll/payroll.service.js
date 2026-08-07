@@ -1,6 +1,6 @@
 // modules/payroll/service.js
 
-const repository = require("./repository");
+const repository = require("./payroll.repository");
 const { PayrollStatus } = require("@prisma/client");
 
 class PayrollService {

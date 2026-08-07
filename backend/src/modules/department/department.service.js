@@ -1,7 +1,7 @@
 const departmentRepository = require("./department.repository");
 
 // Create Department
-const createDepartment = async (name, description) => {
+const createDepartment = async (name, description, code) => {
   const existingDepartment =
     await departmentRepository.getDepartmentByName(name);
 
@@ -9,9 +9,12 @@ const createDepartment = async (name, description) => {
     throw new Error("Department already exists.");
   }
 
+  const departmentCode = code || name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+
   return await departmentRepository.createDepartment({
     name,
     description,
+    code: departmentCode,
   });
 };
 

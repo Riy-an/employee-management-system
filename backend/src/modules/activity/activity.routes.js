@@ -1,12 +1,12 @@
 // modules/activity/routes.js
 
 const express = require("express");
-const controller = require("./controller");
-const validation = require("./validation");
+const controller = require("./activity.controller");
+const validation = require("./activity.validation");
 
 // Update these paths according to your project structure
 const authenticate = require("../../middlewares/authenticate");
-const validate = require("../../middlewares/validate");
+const validate = require("../../middlewares/validation");
 // const authorize = require("../../middlewares/authorize");
 
 const router = express.Router();

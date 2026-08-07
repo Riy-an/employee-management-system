@@ -1,6 +1,6 @@
 // modules/task/controller.js
 
-const taskService = require("./service");
+const taskService = require("./task.service");
 
 class TaskController {
   /**

@@ -53,29 +53,26 @@ const createEmployeeValidation = [
     .trim()
     .notEmpty()
     .withMessage("Department is required.")
-    .isInt({ min: 1 })
-    .withMessage("Department ID must be a positive integer.")
-    .toInt(),
+    .isString()
+    .withMessage("Department ID is required."),
 
   body("designationId")
     .trim()
     .notEmpty()
     .withMessage("Designation is required.")
-    .isInt({ min: 1 })
-    .withMessage("Designation ID must be a positive integer.")
-    .toInt(),
+    .isString()
+    .withMessage("Designation ID is required."),
+
+  body("salary")
+    .notEmpty()
+    .withMessage("Salary is required.")
+    .isFloat({ min: 0 })
+    .withMessage("Salary must be a non-negative number."),
 
   body("address")
     .optional()
     .trim(),
 
-  body("city")
-    .optional()
-    .trim(),
-
-  body("country")
-    .optional()
-    .trim(),
 ];
 
 /*
@@ -116,36 +113,29 @@ const updateEmployeeValidation = [
 
   body("departmentId")
     .optional()
-    .isInt({ min: 1 })
-    .withMessage("Department ID must be a positive integer.")
-    .toInt(),
+    .isString()
+    .withMessage("Department ID must be a string."),
 
   body("designationId")
     .optional()
-    .isInt({ min: 1 })
-    .withMessage("Designation ID must be a positive integer.")
-    .toInt(),
+    .isString()
+    .withMessage("Designation ID must be a string."),
 
   body("address")
     .optional()
     .trim(),
 
-  body("city")
-    .optional()
-    .trim(),
 
-  body("country")
-    .optional()
-    .trim(),
-
-  body("employmentStatus")
+  body("status")
     .optional()
     .trim()
     .toUpperCase()
-    .isIn(["ACTIVE", "INACTIVE", "RESIGNED", "TERMINATED"])
+    .isIn(["ACTIVE", "PROBATION", "ON_LEAVE", "RESIGNED", "TERMINATED", "RETIRED"])
     .withMessage(
-      "Employment status must be ACTIVE, INACTIVE, RESIGNED or TERMINATED."
+      "Status must be a valid employee status."
     ),
+
+  body("salary").optional().isFloat({ min: 0 }).withMessage("Salary must be a non-negative number."),
 ];
 
 module.exports = {

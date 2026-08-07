@@ -1,6 +1,6 @@
 // modules/payroll/controller.js
 
-const payrollService = require("./service");
+const payrollService = require("./payroll.service");
 
 class PayrollController {
   /**

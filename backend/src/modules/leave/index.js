@@ -1,15 +1,5 @@
-// modules/leave/index.js
+// src/modules/leave/index.js
 
-const repository = require("./repository");
-const service = require("./service");
-const controller = require("./controller");
-const validation = require("./validation");
-const routes = require("./routes");
+const routes = require("./leave.routes");
 
-module.exports = {
-  repository,
-  service,
-  controller,
-  validation,
-  routes,
-};
+module.exports = routes;

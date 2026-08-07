@@ -1,6 +1,6 @@
 // modules/report/controller.js
 
-const reportService = require("./service");
+const reportService = require("./report.service");
 
 class ReportController {
   /* -------------------------------------------------------------------------- */

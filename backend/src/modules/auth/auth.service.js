@@ -12,7 +12,10 @@ const login = async (email, password) => {
   }
 
   // Compare password
-  const isPasswordMatched = await bcrypt.compare(password, user.password);
+ const isPasswordMatched = await bcrypt.compare(
+  password,
+  user.passwordHash
+);
 
   if (!isPasswordMatched) {
     throw new Error("Invalid email or password.");

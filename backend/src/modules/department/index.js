@@ -1,3 +1,5 @@
-const router = require("./department.routes");
+// src/modules/department/index.js
 
-module.exports = router;
+const routes = require("./department.routes");
+
+module.exports = routes;

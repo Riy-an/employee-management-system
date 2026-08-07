@@ -54,7 +54,7 @@ const getTodayAttendance = async (employeeId) => {
     where: {
       employeeId,
 
-      attendanceDate: {
+      date: {
         gte: today,
         lt: tomorrow,
       },
@@ -81,7 +81,7 @@ const clockIn = async (employeeId) => {
     data: {
       employeeId,
 
-      attendanceDate: today,
+      date: today,
 
       checkIn: now,
 
@@ -163,7 +163,7 @@ const clockOut = async (attendanceId) => {
 
     data: {
       checkOut: now,
-      totalWorkingHours,
+      workHours: totalWorkingHours,
     },
 
     include: attendanceInclude,
@@ -198,7 +198,7 @@ const getAttendanceHistory = async (
     include: attendanceInclude,
 
     orderBy: {
-      attendanceDate: "desc",
+      date: "desc",
     },
 
     skip,
@@ -248,7 +248,7 @@ const getAllAttendance = async ({
   */
 
   if (employeeId) {
-    where.employeeId = Number(employeeId);
+    where.employeeId = employeeId;
   }
 
   /*
@@ -266,7 +266,7 @@ const getAllAttendance = async ({
 
     end.setDate(end.getDate() + 1);
 
-    where.attendanceDate = {
+    where.date = {
       gte: start,
       lt: end,
     };
@@ -278,7 +278,7 @@ const getAllAttendance = async ({
     include: attendanceInclude,
 
     orderBy: {
-      attendanceDate: "desc",
+      date: "desc",
     },
 
     skip,

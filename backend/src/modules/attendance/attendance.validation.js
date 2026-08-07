@@ -39,11 +39,7 @@ const getAllAttendanceValidation = [
     .withMessage("Limit must be a positive integer.")
     .toInt(),
 
-  query("employeeId")
-    .optional()
-    .isInt({ min: 1 })
-    .withMessage("Employee ID must be a positive integer.")
-    .toInt(),
+  query("employeeId").optional().isString().withMessage("Employee ID must be a string."),
 
   query("date")
     .optional()

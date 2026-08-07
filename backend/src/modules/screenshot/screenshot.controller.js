@@ -1,6 +1,6 @@
 // modules/screenshot/controller.js
 
-const screenshotService = require("./service");
+const screenshotService = require("./screenshot.service");
 
 class ScreenshotController {
   /**

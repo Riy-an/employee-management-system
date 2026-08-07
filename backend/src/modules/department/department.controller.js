@@ -3,11 +3,12 @@ const departmentService = require("./department.service");
 // Create Department
 const createDepartment = async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, code } = req.body;
 
     const department = await departmentService.createDepartment(
       name,
-      description
+      description,
+      code
     );
 
     return res.status(201).json({
@@ -44,7 +45,7 @@ const getAllDepartments = async (req, res) => {
 const getDepartmentById = async (req, res) => {
   try {
     const department = await departmentService.getDepartmentById(
-      Number(req.params.id)
+      req.params.id
     );
 
     return res.status(200).json({
@@ -63,7 +64,7 @@ const getDepartmentById = async (req, res) => {
 const updateDepartment = async (req, res) => {
   try {
     const department = await departmentService.updateDepartment(
-      Number(req.params.id),
+      req.params.id,
       req.body
     );
 
@@ -83,7 +84,7 @@ const updateDepartment = async (req, res) => {
 // Delete Department
 const deleteDepartment = async (req, res) => {
   try {
-    await departmentService.deleteDepartment(Number(req.params.id));
+    await departmentService.deleteDepartment(req.params.id);
 
     return res.status(200).json({
       success: true,

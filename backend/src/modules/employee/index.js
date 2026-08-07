@@ -1,3 +1,5 @@
-const router = require("./employee.routes");
+// src/modules/employee/index.js
 
-module.exports = router;
+const routes = require("./employee.routes");
+
+module.exports = routes;

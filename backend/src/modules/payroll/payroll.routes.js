@@ -1,12 +1,12 @@
 // modules/payroll/routes.js
 
 const express = require("express");
-const controller = require("./controller");
-const validation = require("./validation");
+const controller = require("./payroll.controller");
+const validation = require("./payroll.validation");
 
 // Update these paths according to your project structure
 const authenticate = require("../../middlewares/authenticate");
-const validate = require("../../middlewares/validate");
+const validate = require("../../middlewares/validation");
 // const authorize = require("../../middlewares/authorize");
 
 const router = express.Router();

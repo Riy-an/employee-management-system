@@ -77,12 +77,12 @@ async function main() {
     },
     update: {},
     create: {
-      email: "admin@gmail.com",
-      username: "admin",
-      passwordHash,
-      roleId: adminRole.id,
-      status: "ACTIVE",
-    },
+  email: "admin@gmail.com",
+  username: "admin",
+  passwordHash,
+  roleId: adminRole.id,
+  status: "ACTIVE",
+},
   });
 
   // =====================================================

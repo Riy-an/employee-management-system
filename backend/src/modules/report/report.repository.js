@@ -1,8 +1,7 @@
 // modules/report/repository.js
 
-const { PrismaClient, AttendanceStatus, LeaveStatus, PayrollStatus } = require("@prisma/client");
-
-const prisma = new PrismaClient();
+const { AttendanceStatus, LeaveStatus, PayrollStatus } = require("@prisma/client");
+const prisma = require("../../config/prisma");
 
 class ReportRepository {
   /* -------------------------------------------------------------------------- */

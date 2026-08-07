@@ -1,6 +1,6 @@
 // modules/leave/service.js
 
-const repository = require("./repository");
+const repository = require("./leave.repository");
 const { LeaveStatus } = require("@prisma/client");
 
 class LeaveService {

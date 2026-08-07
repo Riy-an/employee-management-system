@@ -1,8 +1,7 @@
 // modules/payroll/repository.js
 
-const { PrismaClient, PayrollStatus } = require("@prisma/client");
-
-const prisma = new PrismaClient();
+const { PayrollStatus } = require("@prisma/client");
+const prisma = require("../../config/prisma");
 
 class PayrollRepository {
   /**
@@ -90,7 +89,7 @@ class PayrollRepository {
     if (status) where.status = status;
 
     if (search) {
-      where.employee = {
+      where.employee = { is: {
         OR: [
           {
             firstName: {
@@ -111,7 +110,7 @@ class PayrollRepository {
             },
           },
         ],
-      };
+      } };
     }
 
     const [data, total] = await prisma.$transaction([

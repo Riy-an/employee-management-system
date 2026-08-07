@@ -22,7 +22,7 @@ backend/prisma/dev.db
 # Uploads
 # ==========================
 backend/src/uploads/
-!backend/src/uploads/.gitkeep
+
 
 # ==========================
 # Logs

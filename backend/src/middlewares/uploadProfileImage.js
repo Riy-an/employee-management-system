@@ -2,7 +2,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-const uploadPath = "src/uploads/profile";
+const uploadPath = path.join(__dirname, "../uploads/profile");
 
 // Create Folder Automatically
 if (!fs.existsSync(uploadPath)) {

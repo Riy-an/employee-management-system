@@ -1,6 +1,6 @@
 // modules/task/service.js
 
-const repository = require("./repository");
+const repository = require("./task.repository");
 const { TaskStatus } = require("@prisma/client");
 
 class TaskService {

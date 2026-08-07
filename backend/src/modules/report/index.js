@@ -1,15 +1,5 @@
-// modules/report/index.js
+// src/modules/report/index.js
 
-const repository = require("./repository");
-const service = require("./service");
-const controller = require("./controller");
-const validation = require("./validation");
-const routes = require("./routes");
+const routes = require("./report.routes");
 
-module.exports = {
-  repository,
-  service,
-  controller,
-  validation,
-  routes,
-};
+module.exports = routes;

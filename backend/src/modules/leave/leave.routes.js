@@ -1,11 +1,11 @@
 // modules/leave/routes.js
 
 const express = require("express");
-const controller = require("./controller");
-const validation = require("./validation");
+const controller = require("./leave.controller");
+const validation = require("./leave.validation");
 
 // Update these paths if your project structure differs
-const validate = require("../../middlewares/validate");
+const validate = require("../../middlewares/validation");
 const authenticate = require("../../middlewares/authenticate");
 // const authorize = require("../../middlewares/authorize");
 

@@ -1,8 +1,7 @@
 // modules/leave/repository.js
 
-const { PrismaClient, LeaveStatus } = require("@prisma/client");
-
-const prisma = new PrismaClient();
+const { LeaveStatus } = require("@prisma/client");
+const prisma = require("../../config/prisma");
 
 class LeaveRepository {
   /**
@@ -152,28 +151,28 @@ class LeaveRepository {
           },
         },
         {
-          employee: {
+          employee: { is: {
             firstName: {
               contains: search,
               mode: "insensitive",
             },
-          },
+          } },
         },
         {
-          employee: {
+          employee: { is: {
             lastName: {
               contains: search,
               mode: "insensitive",
             },
-          },
+          } },
         },
         {
-          employee: {
+          employee: { is: {
             employeeCode: {
               contains: search,
               mode: "insensitive",
             },
-          },
+          } },
         },
       ];
     }

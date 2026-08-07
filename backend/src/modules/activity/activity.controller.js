@@ -1,6 +1,6 @@
 // modules/activity/controller.js
 
-const activityService = require("./service");
+const activityService = require("./activity.service");
 
 class ActivityController {
   /* -------------------------------------------------------------------------- */

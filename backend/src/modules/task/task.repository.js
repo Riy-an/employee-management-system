@@ -1,8 +1,7 @@
 // modules/task/repository.js
 
-const { PrismaClient, TaskStatus, TaskPriority } = require("@prisma/client");
-
-const prisma = new PrismaClient();
+const { TaskStatus, TaskPriority } = require("@prisma/client");
+const prisma = require("../../config/prisma");
 
 class TaskRepository {
   /**
