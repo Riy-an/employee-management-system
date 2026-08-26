@@ -11,6 +11,7 @@ const payrollRoutes = require("../modules/payroll");
 const activityRoutes = require("../modules/activity");
 const screenshotRoutes = require("../modules/screenshot");
 const reportRoutes = require("../modules/report");
+const settingRoutes = require("../modules/setting");
 
 const router = express.Router();
 
@@ -55,5 +56,7 @@ router.use("/activity", activityRoutes);
 router.use("/screenshots", screenshotRoutes);
 
 router.use("/reports", reportRoutes);
+
+router.use("/settings", settingRoutes);
 
 module.exports = router;

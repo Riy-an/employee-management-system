@@ -526,3 +526,14 @@ model AuditLog {
   @@index([recordId])
   @@index([action])
 }
+
+//
+// SYSTEM SETTING
+//
+
+model SystemSetting {
+  id                      String   @id @default("default")
+  screenshotIntervalMinutes Int      @default(10)
+  updatedAt               DateTime @updatedAt
+}
+

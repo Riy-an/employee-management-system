@@ -1,6 +1,7 @@
 // modules/activity/service.js
 
 const repository = require("./activity.repository");
+const prisma = require("../../config/prisma");
 
 class ActivityService {
   /* -------------------------------------------------------------------------- */
@@ -119,7 +120,37 @@ class ActivityService {
   /* -------------------------------------------------------------------------- */
 
   async createAnnouncement(payload) {
-    return repository.createAnnouncement(payload);
+    const announcement = await repository.createAnnouncement(payload);
+
+    if (announcement && announcement.published) {
+      try {
+        const users = await prisma.user.findMany({
+          where: { status: "ACTIVE" },
+          select: { id: true },
+        });
+
+        if (users && users.length > 0) {
+          const notificationsData = users.map((user) => ({
+            userId: user.id,
+            title: `New Announcement: ${announcement.title}`,
+            message:
+              announcement.content.length > 150
+                ? announcement.content.substring(0, 147) + "..."
+                : announcement.content,
+            type: "ANNOUNCEMENT",
+            link: "/announcements",
+          }));
+
+          await prisma.notification.createMany({
+            data: notificationsData,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to create notifications for announcement:", err);
+      }
+    }
+
+    return announcement;
   }
 
   async getAnnouncementById(id) {
@@ -138,9 +169,38 @@ class ActivityService {
   }
 
   async updateAnnouncement(id, payload) {
-    await this.getAnnouncementById(id);
+    const existing = await this.getAnnouncementById(id);
+    const updated = await repository.updateAnnouncement(id, payload);
 
-    return repository.updateAnnouncement(id, payload);
+    if (updated && updated.published && (!existing || !existing.published)) {
+      try {
+        const users = await prisma.user.findMany({
+          where: { status: "ACTIVE" },
+          select: { id: true },
+        });
+
+        if (users && users.length > 0) {
+          const notificationsData = users.map((user) => ({
+            userId: user.id,
+            title: `New Announcement: ${updated.title}`,
+            message:
+              updated.content.length > 150
+                ? updated.content.substring(0, 147) + "..."
+                : updated.content,
+            type: "ANNOUNCEMENT",
+            link: "/announcements",
+          }));
+
+          await prisma.notification.createMany({
+            data: notificationsData,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to create notifications for announcement update:", err);
+      }
+    }
+
+    return updated;
   }
 
   async deleteAnnouncement(id) {

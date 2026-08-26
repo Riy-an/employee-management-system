@@ -5,12 +5,31 @@ const authenticate = require("../../middlewares/authenticate");
 const validate = require("../../middlewares/validation");
 const uploadScreenshot = require("../../middlewares/uploadScreenshot");
 
+const settingController = require("../setting/setting.controller");
+const authorize = require("../../middlewares/authorize");
+
 const router = express.Router();
 
 /* ==========================================================================
  * Screenshot Management Routes
  * Base Route: /api/v1/screenshots
  * ========================================================================== */
+
+/**
+ * Screenshot Setting Alias Routes
+ */
+router.get(
+  "/setting",
+  authenticate,
+  settingController.getScreenshotSetting
+);
+
+router.put(
+  "/setting",
+  authenticate,
+  authorize("ADMIN"),
+  settingController.updateScreenshotSetting
+);
 
 /**
  * Dashboard Statistics

@@ -20,10 +20,11 @@ export default function Attendance() {
 
   useEffect(() => {
     fetchTodayStatus();
-  }, []);
-
-  useEffect(() => {
-    fetchAttendanceHistory(pagination.page, dateFilter);
+    const interval = setInterval(() => {
+      fetchTodayStatus();
+      fetchAttendanceHistory(pagination.page, dateFilter);
+    }, 5000);
+    return () => clearInterval(interval);
   }, [pagination.page, dateFilter]);
 
   const fetchTodayStatus = async () => {

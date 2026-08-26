@@ -23,7 +23,6 @@ backend/prisma/dev.db
 # ==========================
 backend/src/uploads/
 
-
 # ==========================
 # Logs
 # ==========================
@@ -36,6 +35,30 @@ logs/
 desktop-agent/venv/
 __pycache__/
 *.pyc
+
+# ==========================
+# Desktop Agent - Dependencies
+# ==========================
+desktop-agent/node_modules/
+
+# ==========================
+# Desktop Agent - Electron
+# ==========================
+desktop-agent/node_modules/electron/dist/
+
+# ==========================
+# Desktop Agent - Build Output
+# ==========================
+desktop-agent/dist/
+desktop-agent/dist-app/
+desktop-agent/release/
+
+# Electron packaged files
+desktop-agent/*.exe
+desktop-agent/*.zip
+desktop-agent/*.msi
+desktop-agent/*.dmg
+desktop-agent/*.AppImage
 
 # ==========================
 # VS Code

@@ -30,4 +30,16 @@ export const screenshotService = {
     const response = await api.delete(`/screenshots/${id}`);
     return response.data;
   },
+
+  getSetting: async () => {
+    const response = await api.get("/settings/screenshot");
+    return response.data;
+  },
+
+  updateSetting: async (screenshotIntervalMinutes) => {
+    const response = await api.put("/settings/screenshot", {
+      screenshotIntervalMinutes,
+    });
+    return response.data;
+  },
 };

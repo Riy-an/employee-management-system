@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import api, { getAuthToken, setAuthToken, removeAuthToken, API_BASE_URL } from "./services/api";
+import api, { getAuthToken, setAuthToken, removeAuthToken } from "./services/api";
 import {
   Monitor,
   User,
@@ -13,15 +13,17 @@ import {
   Coffee,
   PlayCircle,
   StopCircle,
+  ShieldCheck,
 } from "lucide-react";
 
-const SCREENSHOT_INTERVAL_MINUTES =
+// Development fallback only
+const DEV_FALLBACK_INTERVAL_MINUTES =
   Number(import.meta.env.VITE_SCREENSHOT_INTERVAL_MINUTES) || 10;
 
 export default function App() {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [syncStatus, setSyncStatus] = useState("checking"); // 'connected' | 'offline' | 'expired'
+  const [syncStatus, setSyncStatus] = useState("checking"); // 'connected' | 'offline'
   const [syncMessage, setSyncMessage] = useState("Checking connection...");
 
   // Auth Form State
@@ -35,13 +37,30 @@ export default function App() {
   const [attendance, setAttendance] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
 
-  // Screenshot State
+  // Admin-controlled Screenshot Setting
+  const [intervalMinutes, setIntervalMinutes] = useState(DEV_FALLBACK_INTERVAL_MINUTES);
+
+  // Screenshot Capture State
   const [lastCaptureTime, setLastCaptureTime] = useState(null);
-  const [capturingStatus, setCapturingStatus] = useState("Idle"); // 'Idle' | 'Capturing...' | 'Uploaded' | 'Failed'
+  const [nextCaptureTime, setNextCaptureTime] = useState(null);
+  const [capturingStatus, setCapturingStatus] = useState("Idle");
 
   const captureIntervalRef = useRef(null);
+  const initialCapturedForSessionRef = useRef(false);
 
-  // Check auth session on startup
+  // Fetch Server-controlled Screenshot Setting
+  const fetchScreenshotSetting = useCallback(async () => {
+    try {
+      const res = await api.get("/settings/screenshot");
+      if (res.data?.data?.screenshotIntervalMinutes) {
+        setIntervalMinutes(Number(res.data.data.screenshotIntervalMinutes));
+      }
+    } catch (err) {
+      console.warn("Failed to fetch server screenshot setting, fallback in use:", err.message);
+    }
+  }, []);
+
+  // Check session on startup
   useEffect(() => {
     async function initSession() {
       try {
@@ -50,6 +69,7 @@ export default function App() {
           setToken(savedToken);
           await loadEmployeeProfile();
           await fetchTodayAttendance();
+          await fetchScreenshotSetting();
           setSyncStatus("connected");
           setSyncMessage("Connected to server");
         } else {
@@ -65,7 +85,7 @@ export default function App() {
       }
     }
     initSession();
-  }, []);
+  }, [fetchScreenshotSetting]);
 
   // Fetch Logged-in Employee Profile
   const loadEmployeeProfile = async () => {
@@ -106,23 +126,26 @@ export default function App() {
     }
   };
 
-  // Periodic Health / Sync Check
+  // Real-Time 5-Second Synchronization (Attendance, Health, Admin Setting)
   useEffect(() => {
-    const healthInterval = setInterval(async () => {
+    if (!token) return;
+
+    const syncInterval = setInterval(async () => {
       try {
-        await api.get("/health");
+        await fetchTodayAttendance();
+        await fetchScreenshotSetting();
         setSyncStatus("connected");
         setSyncMessage("Connected");
       } catch {
         setSyncStatus("offline");
         setSyncMessage("Unable to connect to server.");
       }
-    }, 30000);
+    }, 5000); // 5-second fast real-time poll
 
-    return () => clearInterval(healthInterval);
-  }, []);
+    return () => clearInterval(syncInterval);
+  }, [token, fetchScreenshotSetting]);
 
-  // Screen Capture & Upload Logic
+  // Automatic Screen Capture & Upload Logic
   const captureAndUploadScreenshot = useCallback(async () => {
     if (!window.electronAPI?.captureScreen) {
       console.warn("Screen capture is only supported inside Electron app.");
@@ -160,17 +183,24 @@ export default function App() {
       });
 
       if (res.data.success) {
-        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const now = new Date();
+        const nowStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         setLastCaptureTime(nowStr);
+
+        // Compute estimated next capture time
+        const nextTime = new Date(now.getTime() + intervalMinutes * 60 * 1000);
+        const nextStr = nextTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        setNextCaptureTime(nextStr);
+
         setCapturingStatus("Uploaded");
       } else {
         setCapturingStatus("Upload failed");
       }
     } catch (err) {
-      console.error("Screenshot capture error:", err);
+      console.error("Automatic screenshot capture error:", err);
       setCapturingStatus("Upload failed. Retrying...");
     }
-  }, [userProfile?.id]);
+  }, [userProfile?.id, intervalMinutes]);
 
   // Is Employee Actively Working?
   const isWorking = Boolean(
@@ -188,19 +218,30 @@ export default function App() {
       !attendance.breakOut
   );
 
-  // Background Timer for Screenshots when working
+  // AUTOMATIC SCREENSHOT TIMER LIFECYCLE MANAGEMENT
+  // Note: lastCaptureTime is intentionally EXCLUDED from dependencies to prevent infinite timer resets!
   useEffect(() => {
     if (isWorking) {
-      // Capture immediately on session start if no capture yet
-      if (!lastCaptureTime) {
+      // Trigger initial screenshot if not yet taken for this working session
+      if (!initialCapturedForSessionRef.current) {
+        initialCapturedForSessionRef.current = true;
         captureAndUploadScreenshot();
       }
 
-      const intervalMs = SCREENSHOT_INTERVAL_MINUTES * 60 * 1000;
+      // Schedule recurring automatic screenshots based on Admin-configured interval
+      const intervalMs = intervalMinutes * 60 * 1000;
+
+      // Clear any existing timer before starting a new one
+      if (captureIntervalRef.current) {
+        clearInterval(captureIntervalRef.current);
+      }
+
       captureIntervalRef.current = setInterval(() => {
         captureAndUploadScreenshot();
       }, intervalMs);
     } else {
+      // Employee is not working (clocked out, break, or logged out)
+      initialCapturedForSessionRef.current = false;
       if (captureIntervalRef.current) {
         clearInterval(captureIntervalRef.current);
         captureIntervalRef.current = null;
@@ -210,9 +251,10 @@ export default function App() {
     return () => {
       if (captureIntervalRef.current) {
         clearInterval(captureIntervalRef.current);
+        captureIntervalRef.current = null;
       }
     };
-  }, [isWorking, lastCaptureTime, captureAndUploadScreenshot]);
+  }, [isWorking, intervalMinutes, captureAndUploadScreenshot]);
 
   // Auth Handler
   const handleLogin = async (e) => {
@@ -234,6 +276,7 @@ export default function App() {
         }
 
         await fetchTodayAttendance();
+        await fetchScreenshotSetting();
         setSyncStatus("connected");
         setSyncMessage("Connected");
       } else {
@@ -254,11 +297,19 @@ export default function App() {
 
   // Logout Handler
   const handleLogout = async () => {
+    // Stop all timers
+    if (captureIntervalRef.current) {
+      clearInterval(captureIntervalRef.current);
+      captureIntervalRef.current = null;
+    }
+    initialCapturedForSessionRef.current = false;
+
     await removeAuthToken();
     setToken(null);
     setUserProfile(null);
     setAttendance(null);
     setLastCaptureTime(null);
+    setNextCaptureTime(null);
     setCapturingStatus("Idle");
   };
 
@@ -268,6 +319,7 @@ export default function App() {
     try {
       const res = await api.post("/attendance/clock-in");
       if (res.data.success) {
+        await fetchScreenshotSetting();
         await fetchTodayAttendance();
       }
     } catch (err) {
@@ -283,7 +335,15 @@ export default function App() {
     try {
       const res = await api.post("/attendance/clock-out");
       if (res.data.success) {
+        // Clear screenshot timer on clock out
+        if (captureIntervalRef.current) {
+          clearInterval(captureIntervalRef.current);
+          captureIntervalRef.current = null;
+        }
+        initialCapturedForSessionRef.current = false;
+
         await fetchTodayAttendance();
+        setNextCaptureTime(null);
       }
     } catch (err) {
       alert(err.response?.data?.message || "Failed to clock out.");
@@ -399,11 +459,11 @@ export default function App() {
 
   // Authenticated: Render Employee Desktop Agent Main UI
   const formattedCheckIn = attendance?.checkIn
-    ? new Date(attendance.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? new Date(attendance.checkIn).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : "--";
 
   const formattedCheckOut = attendance?.checkOut
-    ? new Date(attendance.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? new Date(attendance.checkOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : "--";
 
   return (
@@ -426,7 +486,7 @@ export default function App() {
         </button>
       </header>
 
-      {/* Employee Info Card */}
+      {/* Employee Profile Card */}
       <div className="card">
         <div className="card-title">Employee Profile</div>
         <div className="info-row">
@@ -528,39 +588,7 @@ export default function App() {
           )}
         </div>
       </div>
-
-      {/* Screenshot & Monitoring Status Card */}
-      <div className="card">
-        <div className="card-title">Screenshot Monitoring</div>
-
-        <div className="info-row">
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Camera size={16} color="var(--text-secondary)" />
-            <span className="info-label">Last captured:</span>
-          </div>
-          <span className="info-value">{lastCaptureTime || "Not captured yet"}</span>
-        </div>
-
-        <div className="info-row">
-          <span className="info-label">Capture Status:</span>
-          <span style={{ fontSize: "0.85rem", color: isWorking ? "var(--accent-blue)" : "var(--text-muted)" }}>
-            {isWorking ? capturingStatus : "Paused (Not working)"}
-          </span>
-        </div>
-
-        {isWorking && (
-          <button
-            onClick={captureAndUploadScreenshot}
-            className="btn btn-secondary"
-            style={{ fontSize: "0.8rem", padding: "6px 12px" }}
-          >
-            <Camera size={14} />
-            <span>Capture Screen Now</span>
-          </button>
-        )}
-      </div>
-
-      {/* Synchronization Status Footer */}
+   {/* Synchronization Status Footer */}
       <div className="card" style={{ marginTop: "auto", padding: "10px 14px" }}>
         <div className="info-row">
           <div className="sync-badge">
