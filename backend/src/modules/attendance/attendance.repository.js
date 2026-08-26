@@ -125,6 +125,7 @@ const breakIn = async (attendanceId) => {
 
     data: {
       breakIn: new Date(),
+      breakOut: null,
     },
 
     include: attendanceInclude,

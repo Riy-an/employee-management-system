@@ -31,6 +31,23 @@ export const screenshotService = {
     return response.data;
   },
 
+  bulkDelete: async (ids = []) => {
+    const response = await api.delete("/screenshots/bulk", { data: { ids } });
+    return response.data;
+  },
+
+  deleteDateRange: async ({ fromDate, toDate, includePermanent = false }) => {
+    const response = await api.delete("/screenshots/date-range", {
+      data: { fromDate, toDate, includePermanent },
+    });
+    return response.data;
+  },
+
+  togglePermanent: async (id) => {
+    const response = await api.patch(`/screenshots/${id}/permanent`);
+    return response.data;
+  },
+
   getSetting: async () => {
     const response = await api.get("/settings/screenshot");
     return response.data;

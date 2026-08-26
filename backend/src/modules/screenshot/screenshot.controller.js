@@ -103,7 +103,59 @@ class ScreenshotController {
    */
   async delete(req, res, next) {
     try {
-      const result = await screenshotService.delete(req.params.id);
+      const result = await screenshotService.delete(req.params.id, req.user?.id);
+
+      return res.status(200).json({
+        success: true,
+        ...result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Bulk Delete Screenshots
+   * DELETE /screenshots/bulk
+   */
+  async bulkDelete(req, res, next) {
+    try {
+      const { ids } = req.body;
+      const result = await screenshotService.bulkDelete(ids, req.user?.id);
+
+      return res.status(200).json({
+        success: true,
+        ...result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Delete Screenshots in Date Range
+   * DELETE /screenshots/date-range
+   */
+  async deleteDateRange(req, res, next) {
+    try {
+      const result = await screenshotService.deleteDateRange(req.body, req.user?.id);
+
+      return res.status(200).json({
+        success: true,
+        ...result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Toggle Permanent Status
+   * PATCH /screenshots/:id/permanent
+   */
+  async togglePermanent(req, res, next) {
+    try {
+      const result = await screenshotService.togglePermanent(req.params.id, req.user?.id);
 
       return res.status(200).json({
         success: true,

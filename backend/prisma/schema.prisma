@@ -410,10 +410,13 @@ model Screenshot {
 
   capturedAt DateTime
 
+  isPermanent Boolean @default(false)
+
   createdAt DateTime @default(now())
 
   @@index([employeeId])
   @@index([capturedAt])
+  @@index([isPermanent])
 }
 
 //

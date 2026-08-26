@@ -319,6 +319,7 @@ export default function App() {
     try {
       const res = await api.post("/attendance/clock-in");
       if (res.data.success) {
+        if (res.data.data) setAttendance(res.data.data);
         await fetchScreenshotSetting();
         await fetchTodayAttendance();
       }
@@ -335,13 +336,12 @@ export default function App() {
     try {
       const res = await api.post("/attendance/clock-out");
       if (res.data.success) {
-        // Clear screenshot timer on clock out
+        if (res.data.data) setAttendance(res.data.data);
         if (captureIntervalRef.current) {
           clearInterval(captureIntervalRef.current);
           captureIntervalRef.current = null;
         }
         initialCapturedForSessionRef.current = false;
-
         await fetchTodayAttendance();
         setNextCaptureTime(null);
       }
@@ -358,6 +358,7 @@ export default function App() {
     try {
       const res = await api.post("/attendance/break-in");
       if (res.data.success) {
+        if (res.data.data) setAttendance(res.data.data);
         await fetchTodayAttendance();
       }
     } catch (err) {
@@ -373,6 +374,7 @@ export default function App() {
     try {
       const res = await api.post("/attendance/break-out");
       if (res.data.success) {
+        if (res.data.data) setAttendance(res.data.data);
         await fetchTodayAttendance();
       }
     } catch (err) {

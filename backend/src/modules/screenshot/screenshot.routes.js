@@ -41,6 +41,26 @@ router.get(
 );
 
 /**
+ * Bulk Delete Screenshots (Admin)
+ */
+router.delete(
+  "/bulk",
+  authenticate,
+  authorize("ADMIN"),
+  controller.bulkDelete
+);
+
+/**
+ * Delete Screenshots in Date Range (Admin)
+ */
+router.delete(
+  "/date-range",
+  authenticate,
+  authorize("ADMIN"),
+  controller.deleteDateRange
+);
+
+/**
  * Employee Screenshot History
  */
 router.get(
@@ -81,6 +101,14 @@ router.post(
     }
     return validate(validation.createScreenshot)(req, res, next);
   }
+);
+
+router.patch(
+  "/:id/permanent",
+  authenticate,
+  authorize("ADMIN"),
+  validate(validation.screenshotId, "params"),
+  controller.togglePermanent
 );
 
 router.delete(
