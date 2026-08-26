@@ -27,7 +27,7 @@ class LeaveController {
    */
   async getAll(req, res, next) {
     try {
-      const result = await leaveService.getAll(req.query);
+      const result = await leaveService.getAll(req.query, req.user);
 
       return res.status(200).json({
         success: true,

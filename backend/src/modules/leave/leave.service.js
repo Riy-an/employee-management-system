@@ -74,7 +74,13 @@ class LeaveService {
   /**
    * Get All Leaves
    */
-  async getAll(query) {
+  async getAll(query = {}, user) {
+    if (user && user.role !== "ADMIN") {
+      const employee = await repository.getEmployeeByUserId(user.id);
+      if (employee) {
+        query = { ...query, employeeId: employee.id };
+      }
+    }
     return repository.findAll(query);
   }
 

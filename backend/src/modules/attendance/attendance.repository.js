@@ -77,6 +77,25 @@ const clockIn = async (employeeId) => {
 
   today.setHours(0, 0, 0, 0);
 
+  const existing = await getTodayAttendance(employeeId);
+
+  if (existing) {
+    return await prisma.attendance.update({
+      where: {
+        id: existing.id,
+      },
+      data: {
+        checkIn: now,
+        checkOut: null,
+        breakIn: null,
+        breakOut: null,
+        workHours: null,
+        status: "PRESENT",
+      },
+      include: attendanceInclude,
+    });
+  }
+
   return await prisma.attendance.create({
     data: {
       employeeId,
@@ -131,6 +150,7 @@ const breakOut = async (attendanceId) => {
     include: attendanceInclude,
   });
 };
+
 /*
 |--------------------------------------------------------------------------
 | Clock Out
@@ -241,21 +261,9 @@ const getAllAttendance = async ({
 
   const where = {};
 
-  /*
-  |--------------------------------------------------------------------------
-  | Employee Filter
-  |--------------------------------------------------------------------------
-  */
-
   if (employeeId) {
     where.employeeId = employeeId;
   }
-
-  /*
-  |--------------------------------------------------------------------------
-  | Date Filter
-  |--------------------------------------------------------------------------
-  */
 
   if (date) {
     const start = new Date(date);

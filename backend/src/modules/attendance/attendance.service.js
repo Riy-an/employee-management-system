@@ -19,8 +19,8 @@ const clockIn = async (userId) => {
     employee.id
   );
 
-  if (attendance) {
-    throw new Error("You have already checked in today.");
+  if (attendance && !attendance.checkOut) {
+    throw new Error("You are already checked in.");
   }
 
   return await attendanceRepository.clockIn(employee.id);
@@ -43,11 +43,11 @@ const breakIn = async (userId) => {
     employee.id
   );
 
-  if (!attendance) {
+  if (!attendance || attendance.checkOut) {
     throw new Error("Please clock in first.");
   }
 
-  if (attendance.breakIn) {
+  if (attendance.breakIn && !attendance.breakOut) {
     throw new Error("Break has already started.");
   }
 
@@ -71,16 +71,12 @@ const breakOut = async (userId) => {
     employee.id
   );
 
-  if (!attendance) {
+  if (!attendance || attendance.checkOut) {
     throw new Error("Please clock in first.");
   }
 
-  if (!attendance.breakIn) {
-    throw new Error("Break has not started.");
-  }
-
-  if (attendance.breakOut) {
-    throw new Error("Break already ended.");
+  if (!attendance.breakIn || attendance.breakOut) {
+    throw new Error("Break is not currently active.");
   }
 
   return await attendanceRepository.breakOut(attendance.id);
@@ -118,12 +114,8 @@ const clockOut = async (userId) => {
     employee.id
   );
 
-  if (!attendance) {
+  if (!attendance || attendance.checkOut) {
     throw new Error("Please clock in first.");
-  }
-
-  if (attendance.checkOut) {
-    throw new Error("You have already checked out today.");
   }
 
   return await attendanceRepository.clockOut(attendance.id);

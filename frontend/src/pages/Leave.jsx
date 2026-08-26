@@ -51,12 +51,16 @@ export default function Leave() {
   const fetchLeaves = async (page = 1, status = "", type = "") => {
     setLoading(true);
     try {
-      const res = await leaveService.getAll({
+      const params = {
         page,
         limit: 10,
         status: status || undefined,
         type: type || undefined,
-      });
+      };
+      if (!isAdmin && user?.employee?.id) {
+        params.employeeId = user.employee.id;
+      }
+      const res = await leaveService.getAll(params);
       setLeaves(res.data || []);
       setPagination({
         page: res.page || 1,
@@ -162,7 +166,7 @@ export default function Leave() {
       header: "Actions",
       cell: (row) => (
         <div className="flex items-center gap-2">
-          {row.status === "PENDING" && (
+          {isAdmin && row.status === "PENDING" && (
             <>
               <button
                 onClick={() => handleApprove(row.id)}

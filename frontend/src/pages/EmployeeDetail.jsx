@@ -64,6 +64,8 @@ export default function EmployeeDetail() {
     }
   };
 
+  const [imageError, setImageError] = useState(false);
+
   if (loading) return <Loader />;
   if (!employee) return null;
 
@@ -81,10 +83,15 @@ export default function EmployeeDetail() {
       <div className="glass-panel p-6 rounded-3xl border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
           <div className="w-20 h-20 rounded-2xl bg-slate-800 border-2 border-indigo-500/30 overflow-hidden flex items-center justify-center font-bold text-2xl text-indigo-400 shadow-xl">
-            {employee.profileImage ? (
-              <img src={employee.profileImage} alt="" className="w-full h-full object-cover" />
+            {employee.profileImage && !imageError ? (
+              <img
+                src={employee.profileImage}
+                alt=""
+                className="w-full h-full object-cover"
+                onError={() => setImageError(true)}
+              />
             ) : (
-              `${employee.firstName?.[0]}${employee.lastName?.[0]}`
+              `${employee.firstName?.[0] || ""}${employee.lastName?.[0] || ""}`
             )}
           </div>
           <div>

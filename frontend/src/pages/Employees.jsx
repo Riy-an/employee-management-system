@@ -193,9 +193,19 @@ export default function Employees() {
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center font-bold text-xs text-indigo-400">
             {row.profileImage ? (
-              <img src={row.profileImage} alt="" className="w-full h-full object-cover" />
+              <img
+                src={row.profileImage}
+                alt=""
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                  if (e.currentTarget.parentElement) {
+                    e.currentTarget.parentElement.innerText = `${row.firstName?.[0] || ""}${row.lastName?.[0] || ""}`;
+                  }
+                }}
+              />
             ) : (
-              `${row.firstName?.[0]}${row.lastName?.[0]}`
+              `${row.firstName?.[0] || ""}${row.lastName?.[0] || ""}`
             )}
           </div>
           <div>

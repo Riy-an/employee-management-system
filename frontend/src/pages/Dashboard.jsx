@@ -129,50 +129,50 @@ export default function Dashboard() {
 
         {/* Quick Attendance Widget */}
         <div className="flex flex-wrap items-center gap-3 glass-panel p-3 rounded-2xl border-slate-700/50 bg-slate-900/80">
-          {!todayAttendance ? (
-            <button
-              onClick={handleClockIn}
-              disabled={actionLoading}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/30"
-            >
-              <Clock className="w-4 h-4" /> Clock In Now
-            </button>
-          ) : (
+          {!todayAttendance || !todayAttendance.checkIn || todayAttendance.checkOut ? (
             <>
-              {!todayAttendance.checkOut ? (
-                <>
-                  {!todayAttendance.breakIn ? (
-                    <button
-                      onClick={handleBreakIn}
-                      disabled={actionLoading}
-                      className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all"
-                    >
-                      <Pause className="w-3.5 h-3.5" /> Start Break
-                    </button>
-                  ) : !todayAttendance.breakOut ? (
-                    <button
-                      onClick={handleBreakOut}
-                      disabled={actionLoading}
-                      className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all"
-                    >
-                      <Play className="w-3.5 h-3.5" /> End Break
-                    </button>
-                  ) : null}
-
-                  <button
-                    onClick={handleClockOut}
-                    disabled={actionLoading}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-lg shadow-rose-600/30"
-                  >
-                    <LogOut className="w-4 h-4" /> Clock Out
-                  </button>
-                </>
-              ) : (
-                <div className="px-3 py-1.5 text-xs text-slate-300 font-semibold flex items-center gap-2">
-                  <span>Today's Status:</span>
+              {todayAttendance?.checkOut && (
+                <div className="px-3 py-1.5 text-xs text-slate-300 font-semibold flex items-center gap-2 mr-1">
+                  <span>Status:</span>
                   <StatusBadge status={todayAttendance.status || "PRESENT"} />
+                  <span className="text-slate-400 font-mono">({todayAttendance.workHours || 0} hrs)</span>
                 </div>
               )}
+              <button
+                onClick={handleClockIn}
+                disabled={actionLoading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/30"
+              >
+                <Clock className="w-4 h-4" /> Clock In Now
+              </button>
+            </>
+          ) : (
+            <>
+              {!todayAttendance.breakIn || todayAttendance.breakOut ? (
+                <button
+                  onClick={handleBreakIn}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all"
+                >
+                  <Pause className="w-3.5 h-3.5" /> Start Break
+                </button>
+              ) : (
+                <button
+                  onClick={handleBreakOut}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all"
+                >
+                  <Play className="w-3.5 h-3.5" /> End Break
+                </button>
+              )}
+
+              <button
+                onClick={handleClockOut}
+                disabled={actionLoading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-lg shadow-rose-600/30"
+              >
+                <LogOut className="w-4 h-4" /> Clock Out
+              </button>
             </>
           )}
         </div>

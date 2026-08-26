@@ -177,49 +177,48 @@ export default function Attendance() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {!today ? (
-            <button
-              onClick={handleClockIn}
-              disabled={actionLoading}
-              className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/30"
-            >
-              <Clock className="w-4 h-4" /> Clock In
-            </button>
-          ) : (
+          {!today || !today.checkIn || today.checkOut ? (
             <>
-              {!today.checkOut ? (
-                <>
-                  {!today.breakIn ? (
-                    <button
-                      onClick={handleBreakIn}
-                      disabled={actionLoading}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all"
-                    >
-                      <Pause className="w-4 h-4" /> Start Break
-                    </button>
-                  ) : !today.breakOut ? (
-                    <button
-                      onClick={handleBreakOut}
-                      disabled={actionLoading}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all"
-                    >
-                      <Play className="w-4 h-4" /> End Break
-                    </button>
-                  ) : null}
-
-                  <button
-                    onClick={handleClockOut}
-                    disabled={actionLoading}
-                    className="flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-lg shadow-rose-600/30"
-                  >
-                    <LogOut className="w-4 h-4" /> Clock Out
-                  </button>
-                </>
-              ) : (
+              {today?.checkOut && (
                 <div className="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">
-                  Shift Completed • Total Hours: <span className="text-emerald-400 font-bold">{today.workHours} hrs</span>
+                  Shift Completed • Total Hours: <span className="text-emerald-400 font-bold">{today.workHours || 0} hrs</span>
                 </div>
               )}
+              <button
+                onClick={handleClockIn}
+                disabled={actionLoading}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/30"
+              >
+                <Clock className="w-4 h-4" /> Clock In
+              </button>
+            </>
+          ) : (
+            <>
+              {!today.breakIn || today.breakOut ? (
+                <button
+                  onClick={handleBreakIn}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all"
+                >
+                  <Pause className="w-4 h-4" /> Start Break
+                </button>
+              ) : (
+                <button
+                  onClick={handleBreakOut}
+                  disabled={actionLoading}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all"
+                >
+                  <Play className="w-4 h-4" /> End Break
+                </button>
+              )}
+
+              <button
+                onClick={handleClockOut}
+                disabled={actionLoading}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all shadow-lg shadow-rose-600/30"
+              >
+                <LogOut className="w-4 h-4" /> Clock Out
+              </button>
             </>
           )}
         </div>

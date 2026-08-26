@@ -7,7 +7,7 @@ const validation = require("./leave.validation");
 // Update these paths if your project structure differs
 const validate = require("../../middlewares/validation");
 const authenticate = require("../../middlewares/authenticate");
-// const authorize = require("../../middlewares/authorize");
+const authorize = require("../../middlewares/authorize");
 
 const router = express.Router();
 
@@ -94,7 +94,7 @@ router.patch(
   "/:id/approve",
   authenticate,
   validate(validation.leaveId, "params"),
-  // authorize("ADMIN", "HR"),
+  authorize("ADMIN"),
   controller.approve
 );
 
@@ -103,7 +103,7 @@ router.patch(
   "/:id/reject",
   authenticate,
   validate(validation.leaveId, "params"),
-  // authorize("ADMIN", "HR"),
+  authorize("ADMIN"),
   controller.reject
 );
 

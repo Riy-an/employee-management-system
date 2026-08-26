@@ -25,6 +25,8 @@ export default function MyProfile() {
     }
   };
 
+  const [imageError, setImageError] = useState(false);
+
   if (loading) return <Loader />;
 
   if (!profile) {
@@ -41,10 +43,15 @@ export default function MyProfile() {
     <div className="space-y-6 max-w-4xl mx-auto animate-fade-in">
       <div className="glass-panel p-8 rounded-3xl border border-slate-800 flex flex-col md:flex-row items-center gap-6">
         <div className="w-24 h-24 rounded-2xl bg-slate-800 border-2 border-indigo-500/40 overflow-hidden flex items-center justify-center font-bold text-3xl text-indigo-400 shadow-xl">
-          {profile.profileImage ? (
-            <img src={profile.profileImage} alt="" className="w-full h-full object-cover" />
+          {profile.profileImage && !imageError ? (
+            <img
+              src={profile.profileImage}
+              alt=""
+              className="w-full h-full object-cover"
+              onError={() => setImageError(true)}
+            />
           ) : (
-            `${profile.firstName?.[0]}${profile.lastName?.[0]}`
+            `${profile.firstName?.[0] || ""}${profile.lastName?.[0] || ""}`
           )}
         </div>
         <div className="text-center md:text-left flex-1">
