@@ -4,6 +4,15 @@ const prisma = require("../../config/prisma");
 
 class ScreenshotRepository {
   /**
+   * Get Employee By User ID
+   */
+  async getEmployeeByUserId(userId) {
+    return prisma.employee.findUnique({
+      where: { userId },
+    });
+  }
+
+  /**
    * Create Screenshot
    */
   async create(data) {

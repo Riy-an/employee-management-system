@@ -1,17 +1,30 @@
-// modules/screenshot/service.js
-
 const repository = require("./screenshot.repository");
 
 class ScreenshotService {
   /**
    * Create Screenshot
    */
-  async create(payload) {
-    const {
+  async create(payload, userId) {
+    let {
       employeeId,
       imageUrl,
       capturedAt,
     } = payload;
+
+    if (!employeeId && userId) {
+      const employee = await repository.getEmployeeByUserId(userId);
+      if (employee) {
+        employeeId = employee.id;
+      }
+    }
+
+    if (!employeeId) {
+      throw new Error("Employee ID is required.");
+    }
+
+    if (!imageUrl) {
+      throw new Error("Image URL is required.");
+    }
 
     return repository.create({
       employeeId,

@@ -1,13 +1,9 @@
-// modules/screenshot/routes.js
-
 const express = require("express");
 const controller = require("./screenshot.controller");
 const validation = require("./screenshot.validation");
-
-// Update these paths according to your project structure
 const authenticate = require("../../middlewares/authenticate");
 const validate = require("../../middlewares/validation");
-// const authorize = require("../../middlewares/authorize");
+const uploadScreenshot = require("../../middlewares/uploadScreenshot");
 
 const router = express.Router();
 
@@ -56,15 +52,21 @@ router.get(
 router.post(
   "/",
   authenticate,
-  // authorize("ADMIN", "MANAGER"),
-  validate(validation.createScreenshot),
-  controller.create
+  uploadScreenshot.fields([
+    { name: "screenshot", maxCount: 1 },
+    { name: "image", maxCount: 1 },
+  ]),
+  (req, res, next) => {
+    if (req.file || (req.files && (req.files.screenshot || req.files.image)) || req.body.imageUrl) {
+      return controller.create(req, res, next);
+    }
+    return validate(validation.createScreenshot)(req, res, next);
+  }
 );
 
 router.delete(
   "/:id",
   authenticate,
-  // authorize("ADMIN"),
   validate(validation.screenshotId, "params"),
   controller.delete
 );

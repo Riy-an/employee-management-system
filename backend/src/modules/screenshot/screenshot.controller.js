@@ -9,7 +9,25 @@ class ScreenshotController {
    */
   async create(req, res, next) {
     try {
-      const screenshot = await screenshotService.create(req.body);
+      const payload = { ...req.body };
+
+      let uploadedFile = req.file;
+      if (!uploadedFile && req.files) {
+        if (Array.isArray(req.files) && req.files.length > 0) {
+          uploadedFile = req.files[0];
+        } else if (typeof req.files === "object") {
+          const fileKeys = Object.keys(req.files);
+          if (fileKeys.length > 0 && req.files[fileKeys[0]].length > 0) {
+            uploadedFile = req.files[fileKeys[0]][0];
+          }
+        }
+      }
+
+      if (uploadedFile) {
+        payload.imageUrl = `/uploads/screenshots/${uploadedFile.filename}`;
+      }
+
+      const screenshot = await screenshotService.create(payload, req.user?.id);
 
       return res.status(201).json({
         success: true,
