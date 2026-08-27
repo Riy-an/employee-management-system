@@ -14,6 +14,24 @@ export const authService = {
     return response.data;
   },
 
+  register: async (registrationData) => {
+    const isFormData = registrationData instanceof FormData;
+    const response = await api.post("/auth/register", registrationData, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
+    return response.data;
+  },
+
+  getPublicDepartments: async () => {
+    const response = await api.get("/auth/departments");
+    return response.data;
+  },
+
+  getPublicDesignations: async () => {
+    const response = await api.get("/auth/designations");
+    return response.data;
+  },
+
   logout: () => {
     localStorage.removeItem(STORAGE_KEYS.TOKEN);
     localStorage.removeItem(STORAGE_KEYS.USER);

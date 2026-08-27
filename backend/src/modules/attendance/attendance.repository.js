@@ -43,23 +43,19 @@ const getEmployeeByUserId = async (userId) => {
 
 const getTodayAttendance = async (employeeId) => {
   const today = new Date();
-
   today.setHours(0, 0, 0, 0);
 
   const tomorrow = new Date(today);
-
   tomorrow.setDate(today.getDate() + 1);
 
   return await prisma.attendance.findFirst({
     where: {
       employeeId,
-
       date: {
         gte: today,
         lt: tomorrow,
       },
     },
-
     include: attendanceInclude,
   });
 };
@@ -72,9 +68,7 @@ const getTodayAttendance = async (employeeId) => {
 
 const clockIn = async (employeeId) => {
   const now = new Date();
-
   const today = new Date();
-
   today.setHours(0, 0, 0, 0);
 
   const existing = await getTodayAttendance(employeeId);
@@ -89,7 +83,7 @@ const clockIn = async (employeeId) => {
         checkOut: null,
         breakIn: null,
         breakOut: null,
-        workHours: null,
+        workHours: existing.workHours || 0,
         status: "PRESENT",
       },
       include: attendanceInclude,
@@ -99,14 +93,11 @@ const clockIn = async (employeeId) => {
   return await prisma.attendance.create({
     data: {
       employeeId,
-
       date: today,
-
       checkIn: now,
-
+      workHours: 0,
       status: "PRESENT",
     },
-
     include: attendanceInclude,
   });
 };
@@ -122,12 +113,10 @@ const breakIn = async (attendanceId) => {
     where: {
       id: attendanceId,
     },
-
     data: {
       breakIn: new Date(),
       breakOut: null,
     },
-
     include: attendanceInclude,
   });
 };
@@ -143,11 +132,9 @@ const breakOut = async (attendanceId) => {
     where: {
       id: attendanceId,
     },
-
     data: {
       breakOut: new Date(),
     },
-
     include: attendanceInclude,
   });
 };
@@ -165,28 +152,39 @@ const clockOut = async (attendanceId) => {
     },
   });
 
-  const now = new Date();
+  if (!attendance) {
+    throw new Error("Attendance record not found.");
+  }
 
-  let totalWorkingHours = 0;
+  const now = new Date();
+  let sessionWorkingHours = 0;
 
   if (attendance.checkIn) {
-    const milliseconds = now - attendance.checkIn;
+    let durationMs = now - new Date(attendance.checkIn);
 
-    totalWorkingHours = Number(
-      (milliseconds / (1000 * 60 * 60)).toFixed(2)
+    if (attendance.breakIn && attendance.breakOut) {
+      const breakMs = new Date(attendance.breakOut) - new Date(attendance.breakIn);
+      if (breakMs > 0) {
+        durationMs -= breakMs;
+      }
+    }
+
+    sessionWorkingHours = Number(
+      (Math.max(0, durationMs) / (1000 * 60 * 60)).toFixed(2)
     );
   }
+
+  const previousWorkHours = attendance.workHours ? Number(attendance.workHours) : 0;
+  const totalWorkHours = Number((previousWorkHours + sessionWorkingHours).toFixed(2));
 
   return await prisma.attendance.update({
     where: {
       id: attendanceId,
     },
-
     data: {
       checkOut: now,
-      workHours: totalWorkingHours,
+      workHours: totalWorkHours,
     },
-
     include: attendanceInclude,
   });
 };
@@ -199,10 +197,7 @@ const clockOut = async (attendanceId) => {
 
 const getAttendanceHistory = async (
   employeeId,
-  {
-    page = 1,
-    limit = 10,
-  }
+  { page = 1, limit = 10 }
 ) => {
   page = Number(page);
   limit = Number(limit);
@@ -215,15 +210,11 @@ const getAttendanceHistory = async (
 
   const attendance = await prisma.attendance.findMany({
     where,
-
     include: attendanceInclude,
-
     orderBy: {
       date: "desc",
     },
-
     skip,
-
     take: limit,
   });
 
@@ -233,7 +224,6 @@ const getAttendanceHistory = async (
 
   return {
     attendance,
-
     pagination: {
       total,
       page,
@@ -268,11 +258,9 @@ const getAllAttendance = async ({
 
   if (date) {
     const start = new Date(date);
-
     start.setHours(0, 0, 0, 0);
 
     const end = new Date(start);
-
     end.setDate(end.getDate() + 1);
 
     where.date = {
@@ -283,15 +271,11 @@ const getAllAttendance = async ({
 
   const attendance = await prisma.attendance.findMany({
     where,
-
     include: attendanceInclude,
-
     orderBy: {
       date: "desc",
     },
-
     skip,
-
     take: limit,
   });
 
@@ -301,7 +285,6 @@ const getAllAttendance = async ({
 
   return {
     attendance,
-
     pagination: {
       total,
       page,
@@ -326,13 +309,11 @@ const buildAttendanceResponse = (attendance) => {
 
   return {
     ...attendance,
-
     employee: attendance.employee
       ? {
           ...attendance.employee,
-
           profileImage: attendance.employee.profileImage
-            ? `${process.env.BASE_URL}/uploads/profile/${attendance.employee.profileImage}`
+            ? `${process.env.BASE_URL || ""}/uploads/profile/${attendance.employee.profileImage}`
             : null,
         }
       : null,
@@ -347,20 +328,12 @@ const buildAttendanceResponse = (attendance) => {
 
 module.exports = {
   getEmployeeByUserId,
-
   getTodayAttendance,
-
   clockIn,
-
   breakIn,
-
   breakOut,
-
   clockOut,
-
   getAttendanceHistory,
-
   getAllAttendance,
-
   buildAttendanceResponse,
 };

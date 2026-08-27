@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { authService } from "../services/authService";
 import { Lock, Mail, ArrowRight, ShieldCheck, User } from "lucide-react";
 import toast from "react-hot-toast";
@@ -103,6 +103,19 @@ export default function Login() {
             )}
           </button>
         </form>
+
+        {/* Register Link */}
+        <div className="mt-6 text-center">
+          <p className="text-xs text-slate-400">
+            Don't have an account?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+            >
+              Register as Employee
+            </Link>
+          </p>
+        </div>
 
         {/* Demo Credentials Helper */}
         <div className="mt-8 pt-6 border-t border-slate-800/80">
