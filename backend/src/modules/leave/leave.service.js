@@ -1,9 +1,24 @@
-// modules/leave/service.js
-
 const repository = require("./leave.repository");
 const { LeaveStatus } = require("@prisma/client");
 
+const LEAVE_LIMITS = {
+  CASUAL: 10,
+  SICK: 14,
+  ANNUAL: 12,
+  MATERNITY: 120,
+  PATERNITY: 20,
+  UNPAID: 20,
+  OTHER: 3,
+};
+
 class LeaveService {
+  /**
+   * Get Employee by User ID
+   */
+  async getEmployeeByUserId(userId) {
+    return repository.getEmployeeByUserId(userId);
+  }
+
   /**
    * Apply for Leave
    */
@@ -16,8 +31,32 @@ class LeaveService {
       reason,
     } = payload;
 
+    if (!employeeId) {
+      throw new Error("Employee ID is required.");
+    }
+
+    const employee = await repository.getEmployeeById(employeeId);
+    if (employee && employee.gender) {
+      if (type === "MATERNITY" && employee.gender === "MALE") {
+        throw new Error("Male employees are not eligible for Maternity Leave.");
+      }
+      if (type === "PATERNITY" && employee.gender === "FEMALE") {
+        throw new Error("Female employees are not eligible for Paternity Leave.");
+      }
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
+
     const end = new Date(endDate);
+    end.setHours(0, 0, 0, 0);
+
+    if (start < today) {
+      throw new Error("Start date cannot be in the past. Please select today or a future date.");
+    }
 
     if (start > end) {
       throw new Error("Start date cannot be later than end date.");
@@ -31,7 +70,7 @@ class LeaveService {
 
     if (overlap) {
       throw new Error(
-        "Employee already has an overlapping leave request."
+        "Selected leave period conflicts with an existing leave request."
       );
     }
 
@@ -40,6 +79,31 @@ class LeaveService {
         (end.getTime() - start.getTime()) /
           (1000 * 60 * 60 * 24)
       ) + 1;
+
+    const limit = LEAVE_LIMITS[type] || 0;
+    const rawSummary = await repository.getLeaveSummary(employeeId);
+    let usedDays = 0;
+    let pendingDays = 0;
+
+    if (Array.isArray(rawSummary)) {
+      rawSummary.forEach((item) => {
+        if (item.type === type) {
+          if (item.status === LeaveStatus.APPROVED) {
+            usedDays += item._sum?.totalDays || 0;
+          } else if (item.status === LeaveStatus.PENDING) {
+            pendingDays += item._sum?.totalDays || 0;
+          }
+        }
+      });
+    }
+
+    const availableDays = limit - usedDays - pendingDays;
+    if (totalDays > availableDays) {
+      const remainingForUser = limit - usedDays;
+      throw new Error(
+        `Selected leave period is ${totalDays} day(s), but only ${Math.max(0, availableDays)} day(s) are available for ${type} Leave.`
+      );
+    }
 
     return repository.create({
       employeeId,
@@ -225,10 +289,57 @@ class LeaveService {
   }
 
   /**
-   * Employee Leave Summary
+   * Employee Leave Summary with limits & balance
    */
   async getSummary(employeeId) {
-    return repository.getLeaveSummary(employeeId);
+    const rawSummary = await repository.getLeaveSummary(employeeId);
+    const employee = await repository.getEmployeeById(employeeId);
+
+    const summaryMap = {};
+    Object.keys(LEAVE_LIMITS).forEach((type) => {
+      summaryMap[type] = {
+        type,
+        limit: LEAVE_LIMITS[type],
+        used: 0,
+        pending: 0,
+        remaining: LEAVE_LIMITS[type],
+        available: LEAVE_LIMITS[type],
+        isEligible: true,
+      };
+    });
+
+    if (employee && employee.gender) {
+      if (employee.gender === "MALE") {
+        summaryMap.MATERNITY.isEligible = false;
+        summaryMap.MATERNITY.available = 0;
+        summaryMap.MATERNITY.remaining = 0;
+      } else if (employee.gender === "FEMALE") {
+        summaryMap.PATERNITY.isEligible = false;
+        summaryMap.PATERNITY.available = 0;
+        summaryMap.PATERNITY.remaining = 0;
+      }
+    }
+
+    if (Array.isArray(rawSummary)) {
+      rawSummary.forEach((item) => {
+        if (summaryMap[item.type]) {
+          if (item.status === LeaveStatus.APPROVED) {
+            summaryMap[item.type].used += item._sum?.totalDays || 0;
+          } else if (item.status === LeaveStatus.PENDING) {
+            summaryMap[item.type].pending += item._sum?.totalDays || 0;
+          }
+        }
+      });
+    }
+
+    Object.keys(summaryMap).forEach((type) => {
+      if (summaryMap[type].isEligible) {
+        summaryMap[type].remaining = Math.max(0, summaryMap[type].limit - summaryMap[type].used);
+        summaryMap[type].available = Math.max(0, summaryMap[type].limit - summaryMap[type].used - summaryMap[type].pending);
+      }
+    });
+
+    return summaryMap;
   }
 
   /**

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Activity as ActivityIcon, ShieldCheck, Megaphone, Plus, Trash2, Eye, RefreshCw } from "lucide-react";
+import { Activity as ActivityIcon, Megaphone, Plus, Trash2, RefreshCw } from "lucide-react";
 import DataTable from "../components/DataTable";
 import Modal from "../components/Modal";
 import Loader from "../components/Loader";
@@ -10,7 +10,6 @@ export default function Activity() {
   const [activeTab, setActiveTab] = useState("logs");
   const [loading, setLoading] = useState(true);
   const [logs, setLogs] = useState([]);
-  const [audits, setAudits] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
 
@@ -18,11 +17,8 @@ export default function Activity() {
   const [annForm, setAnnForm] = useState({ title: "", content: "", published: true });
   const [submitting, setSubmitting] = useState(false);
 
-  const [selectedAudit, setSelectedAudit] = useState(null);
-
   useEffect(() => {
     if (activeTab === "logs") fetchLogs(pagination.page);
-    if (activeTab === "audits") fetchAudits(pagination.page);
     if (activeTab === "announcements") fetchAnnouncements();
   }, [activeTab, pagination.page]);
 
@@ -39,24 +35,6 @@ export default function Activity() {
       });
     } catch {
       toast.error("Failed to load activity logs.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchAudits = async (page = 1) => {
-    setLoading(true);
-    try {
-      const res = await activityService.getAudits({ page, limit: 10 });
-      setAudits(res.data || []);
-      setPagination({
-        page: res.page || 1,
-        limit: res.limit || 10,
-        total: res.total || 0,
-        totalPages: res.totalPages || 1,
-      });
-    } catch {
-      toast.error("Failed to load audit logs.");
     } finally {
       setLoading(false);
     }
@@ -103,7 +81,6 @@ export default function Activity() {
 
   const handleRefresh = () => {
     if (activeTab === "logs") fetchLogs(pagination.page);
-    if (activeTab === "audits") fetchAudits(pagination.page);
     if (activeTab === "announcements") fetchAnnouncements();
   };
 
@@ -111,8 +88,8 @@ export default function Activity() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">System Activity & Audit</h1>
-          <p className="text-xs text-slate-400 mt-1">Track user actions, database mutations, and announcements</p>
+          <h1 className="text-2xl font-extrabold text-white">System Activity & Announcements</h1>
+          <p className="text-xs text-slate-400 mt-1">Track user actions and manage system announcements</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -146,17 +123,6 @@ export default function Activity() {
           }`}
         >
           <ActivityIcon className="w-4 h-4" /> Activity Logs
-        </button>
-        <button
-          onClick={() => {
-            setActiveTab("audits");
-            setPagination((prev) => ({ ...prev, page: 1 }));
-          }}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all ${
-            activeTab === "audits" ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30" : "text-slate-400 hover:text-slate-200"
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" /> Audit Logs
         </button>
         <button
           onClick={() => setActiveTab("announcements")}
@@ -214,57 +180,6 @@ export default function Activity() {
         />
       )}
 
-      {activeTab === "audits" && (
-        <DataTable
-          columns={[
-            {
-              header: "User / Admin",
-              cell: (row) => (
-                <div>
-                  <p className="font-semibold text-white">{row.user?.username || "System"}</p>
-                  <p className="text-[10px] text-slate-400">{row.user?.email || ""}</p>
-                </div>
-              ),
-            },
-            {
-              header: "Table / Resource",
-              cell: (row) => <span className="font-mono text-xs font-semibold text-purple-400">{row.tableName}</span>,
-            },
-            {
-              header: "Record ID",
-              cell: (row) => <span className="font-mono text-[11px] text-slate-400">{row.recordId}</span>,
-            },
-            {
-              header: "Action",
-              cell: (row) => (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  {row.action}
-                </span>
-              ),
-            },
-            {
-              header: "Timestamp",
-              cell: (row) => new Date(row.createdAt).toLocaleString(),
-            },
-            {
-              header: "Details",
-              cell: (row) => (
-                <button
-                  onClick={() => setSelectedAudit(row)}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-400 text-xs font-medium flex items-center gap-1"
-                >
-                  <Eye className="w-3.5 h-3.5" /> View JSON
-                </button>
-              ),
-            },
-          ]}
-          data={audits}
-          loading={loading}
-          pagination={pagination}
-          onPageChange={(page) => setPagination((prev) => ({ ...prev, page }))}
-        />
-      )}
-
       {activeTab === "announcements" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {announcements.map((ann) => (
@@ -291,45 +206,6 @@ export default function Activity() {
         </div>
       )}
 
-      {/* Audit JSON Details Modal */}
-      <Modal isOpen={!!selectedAudit} onClose={() => setSelectedAudit(null)} title="Audit Log Details">
-        {selectedAudit && (
-          <div className="space-y-4">
-            <div className="text-xs text-slate-300 flex items-center justify-between border-b border-slate-800 pb-2">
-              <span>Table: <strong className="text-purple-400 font-mono">{selectedAudit.tableName}</strong></span>
-              <span>Action: <strong className="text-emerald-400 font-mono">{selectedAudit.action}</strong></span>
-            </div>
-
-            {selectedAudit.oldValues && (
-              <div>
-                <label className="text-xs font-semibold text-rose-400 block mb-1">Old Values:</label>
-                <pre className="p-3 rounded-xl bg-slate-950 text-[11px] font-mono text-slate-300 overflow-x-auto border border-slate-800">
-                  {JSON.stringify(selectedAudit.oldValues, null, 2)}
-                </pre>
-              </div>
-            )}
-
-            {selectedAudit.newValues && (
-              <div>
-                <label className="text-xs font-semibold text-emerald-400 block mb-1">New Values:</label>
-                <pre className="p-3 rounded-xl bg-slate-950 text-[11px] font-mono text-slate-300 overflow-x-auto border border-slate-800">
-                  {JSON.stringify(selectedAudit.newValues, null, 2)}
-                </pre>
-              </div>
-            )}
-
-            <div className="pt-3 border-t border-slate-800 flex justify-end">
-              <button
-                onClick={() => setSelectedAudit(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
       {/* Announcement Modal */}
       <Modal isOpen={isAnnouncementModalOpen} onClose={() => setIsAnnouncementModalOpen(false)} title="Create Announcement">
         <form onSubmit={handleCreateAnnouncement} className="space-y-4">
@@ -341,7 +217,7 @@ export default function Activity() {
               value={annForm.title}
               onChange={(e) => setAnnForm({ ...annForm, title: e.target.value })}
               placeholder="e.g. Office Holiday Notice"
-              className="w-full px-3 py-2 rounded-xl glass-input text-xs"
+              className="w-full px-3 py-2 rounded-xl glass-input text-xs text-white"
             />
           </div>
 
@@ -352,8 +228,8 @@ export default function Activity() {
               rows={4}
               value={annForm.content}
               onChange={(e) => setAnnForm({ ...annForm, content: e.target.value })}
-              placeholder="Announcement announcement text..."
-              className="w-full px-3 py-2 rounded-xl glass-input text-xs"
+              placeholder="Announcement text..."
+              className="w-full px-3 py-2 rounded-xl glass-input text-xs text-white"
             />
           </div>
 

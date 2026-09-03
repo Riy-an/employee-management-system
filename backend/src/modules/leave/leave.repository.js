@@ -437,6 +437,15 @@ class LeaveRepository {
       where: { userId },
     });
   }
+
+  /**
+   * Get Employee by ID
+   */
+  async getEmployeeById(id) {
+    return prisma.employee.findUnique({
+      where: { id },
+    });
+  }
 }
 
 module.exports = new LeaveRepository();

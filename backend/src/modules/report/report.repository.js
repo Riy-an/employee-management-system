@@ -47,6 +47,8 @@ class ReportRepository {
       prisma.screenshot.count(),
     ]);
 
+    const weeklyAttendance = await this.getWeeklyAttendanceSummary();
+
     return {
       employees,
       departments,
@@ -58,6 +60,7 @@ class ReportRepository {
       payrolls,
       pendingPayrolls,
       screenshots,
+      weeklyAttendance,
     };
   }
 
@@ -310,22 +313,90 @@ class ReportRepository {
   }
 
   /* -------------------------------------------------------------------------- */
+  /*                          Weekly 7-Day Attendance Breakdown                */
+  /* -------------------------------------------------------------------------- */
+
+  async getWeeklyAttendanceSummary(month, year) {
+    const daysOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const dayIndexMap = { 1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday", 6: "Saturday", 0: "Sunday" };
+
+    let startDate, endDate;
+    if (month && year) {
+      startDate = new Date(Number(year), Number(month) - 1, 1, 0, 0, 0, 0);
+      endDate = new Date(Number(year), Number(month), 0, 23, 59, 59, 999);
+    } else {
+      const now = new Date();
+      const currentDay = now.getDay();
+      const diffToMon = now.getDate() - currentDay + (currentDay === 0 ? -6 : 1);
+      startDate = new Date(now.setDate(diffToMon));
+      startDate.setHours(0, 0, 0, 0);
+      endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + 6);
+      endDate.setHours(23, 59, 59, 999);
+    }
+
+    const records = await prisma.attendance.findMany({
+      where: {
+        date: {
+          gte: startDate,
+          lte: endDate,
+        },
+      },
+      select: {
+        date: true,
+        status: true,
+      },
+    });
+
+    const dayCounts = {
+      Monday: { name: "Monday", Present: 0, Absent: 0, Late: 0 },
+      Tuesday: { name: "Tuesday", Present: 0, Absent: 0, Late: 0 },
+      Wednesday: { name: "Wednesday", Present: 0, Absent: 0, Late: 0 },
+      Thursday: { name: "Thursday", Present: 0, Absent: 0, Late: 0 },
+      Friday: { name: "Friday", Present: 0, Absent: 0, Late: 0 },
+      Saturday: { name: "Saturday", Present: 0, Absent: 0, Late: 0 },
+      Sunday: { name: "Sunday", Present: 0, Absent: 0, Late: 0 },
+    };
+
+    records.forEach((rec) => {
+      const dayName = dayIndexMap[rec.date.getDay()];
+      if (dayCounts[dayName]) {
+        if (rec.status === "PRESENT") dayCounts[dayName].Present += 1;
+        else if (rec.status === "ABSENT") dayCounts[dayName].Absent += 1;
+        else if (rec.status === "LATE") dayCounts[dayName].Late += 1;
+      }
+    });
+
+    return daysOrder.map((d) => dayCounts[d]);
+  }
+
+  /* -------------------------------------------------------------------------- */
   /*                          Monthly Attendance Summary                        */
   /* -------------------------------------------------------------------------- */
 
   async getMonthlyAttendanceSummary(month, year) {
-    return prisma.attendance.groupBy({
+    const startDate = new Date(Number(year), Number(month) - 1, 1, 0, 0, 0, 0);
+    const endDate = new Date(Number(year), Number(month), 0, 23, 59, 59, 999);
+
+    const statusGroup = await prisma.attendance.groupBy({
       by: ["status"],
       where: {
         date: {
-          gte: new Date(year, month - 1, 1),
-          lt: new Date(year, month, 1),
+          gte: startDate,
+          lte: endDate,
         },
       },
       _count: {
         id: true,
       },
     });
+
+    const weeklyData = await this.getWeeklyAttendanceSummary(month, year);
+
+    return {
+      statusGroup,
+      weeklyData,
+    };
   }
 
   /* -------------------------------------------------------------------------- */

@@ -105,14 +105,19 @@ export default function Dashboard() {
 
   if (loading) return <Loader />;
 
-  // Sample attendance trend dataset for Recharts
-  const chartData = [
-    { name: "Mon", Present: 12, Absent: 1 },
-    { name: "Tue", Present: 14, Absent: 0 },
-    { name: "Wed", Present: 13, Absent: 2 },
-    { name: "Thu", Present: 15, Absent: 0 },
-    { name: "Fri", Present: 11, Absent: 3 },
+  const defaultWeeklyData = [
+    { name: "Monday", Present: 0, Absent: 0 },
+    { name: "Tuesday", Present: 0, Absent: 0 },
+    { name: "Wednesday", Present: 0, Absent: 0 },
+    { name: "Thursday", Present: 0, Absent: 0 },
+    { name: "Friday", Present: 0, Absent: 0 },
+    { name: "Saturday", Present: 0, Absent: 0 },
+    { name: "Sunday", Present: 0, Absent: 0 },
   ];
+
+  const chartData = summary?.weeklyAttendance && summary.weeklyAttendance.length === 7
+    ? summary.weeklyAttendance
+    : defaultWeeklyData;
 
   return (
     <div className="space-y-8 animate-fade-in">

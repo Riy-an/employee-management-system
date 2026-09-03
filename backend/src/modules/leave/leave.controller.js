@@ -9,7 +9,14 @@ class LeaveController {
    */
   async create(req, res, next) {
     try {
-      const leave = await leaveService.create(req.body);
+      let payload = { ...req.body };
+      if (!payload.employeeId && req.user) {
+        const employee = await leaveService.getEmployeeByUserId(req.user.id);
+        if (employee) {
+          payload.employeeId = employee.id;
+        }
+      }
+      const leave = await leaveService.create(payload);
 
       return res.status(201).json({
         success: true,
@@ -186,9 +193,14 @@ class LeaveController {
    */
   async getSummary(req, res, next) {
     try {
-      const summary = await leaveService.getSummary(
-        req.params.employeeId
-      );
+      let employeeId = req.params.employeeId;
+      if ((!employeeId || employeeId === "me") && req.user) {
+        const employee = await leaveService.getEmployeeByUserId(req.user.id);
+        if (employee) {
+          employeeId = employee.id;
+        }
+      }
+      const summary = await leaveService.getSummary(employeeId);
 
       return res.status(200).json({
         success: true,

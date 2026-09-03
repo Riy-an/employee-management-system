@@ -9,10 +9,7 @@ const leaveTypes = Object.values(LeaveType);
  * Create Leave Validation
  */
 const createLeave = Joi.object({
-  employeeId: Joi.string().trim().required().messages({
-    "any.required": "Employee ID is required.",
-    "string.empty": "Employee ID is required.",
-  }),
+  employeeId: Joi.string().trim().optional().allow("", null),
 
   type: Joi.string()
     .valid(...leaveTypes)
@@ -27,8 +24,9 @@ const createLeave = Joi.object({
     "any.required": "Start date is required.",
   }),
 
-  endDate: Joi.date().required().messages({
+  endDate: Joi.date().min(Joi.ref("startDate")).required().messages({
     "date.base": "End date must be a valid date.",
+    "date.min": "End date cannot be before start date.",
     "any.required": "End date is required.",
   }),
 
