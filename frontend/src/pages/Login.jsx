@@ -48,8 +48,8 @@ export default function Login() {
           <div className="inline-flex p-3 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 mb-3 shadow-lg">
             <ShieldCheck className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Employee Portal Login</h2>
-          <p className="text-xs text-slate-400 mt-1">Sign in to manage employees, attendance, and tasks</p>
+          <h2 className="text-2xl font-bold text-white tracking-tight">Employee Management and Workforce Monitoring System</h2>
+          <p className="text-xs text-slate-400 mt-1">Sign in to Portal</p>
         </div>
 
         {/* Form */}

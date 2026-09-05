@@ -46,7 +46,7 @@ export default function Sidebar() {
         </div>
         <div>
           <h1 className="font-bold text-sm text-white tracking-wide">EMS Portal</h1>
-          <p className="text-[10px] text-slate-400 font-medium">Enterprise Management</p>
+          <p className="text-[10px] text-slate-400 font-medium">Employee Management and Workforce Monitoring System</p>
         </div>
       </div>
 
